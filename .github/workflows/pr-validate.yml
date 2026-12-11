@@ -59,8 +59,9 @@ jobs:
 
           echo "✅ PR title passed"
 
-      # Validate PR body
+      # Validate PR body (skip for bot PRs: no human template applied)
       - name: Validate PR content
+        if: github.event.pull_request.user.type != 'Bot'
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
         shell: bash
