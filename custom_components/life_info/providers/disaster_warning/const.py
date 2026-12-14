@@ -15,8 +15,28 @@ SCAN_INTERVAL_OPTIONS: tuple[int, ...] = (5, 15, 30, 60)
 CACHE_TTL_SECONDS = 3600
 CACHE_KEY = "life_info_disaster_warning_latest"
 
-CAPQUAKE_BASE = "https://api.capquake.top/v1"
-CAPQUAKE_WS = "wss://api.capquake.top/v1/all?raw=1"
+CAPQUAKE_BASE = "https://api.capquake.top/v3"
+CAPQUAKE_WS = "wss://api.capquake.top/v3/ws/all"
+
+# 内部 scope → V3 源名；保留内部 scope 名，selector/翻译/缓存键零改动
+SCOPE_TO_SOURCE: dict[str, str] = {
+    "bmkg/intensity": "bmkg_intensity",
+    "geonet/dyfi": "geonet_dyfi",
+    "geonet/intensity": "geonet_intensity",
+    "agg_early_est": "early_est",
+    "agg_usgs_shakealert": "shakealert",
+}
+SOURCE_TO_SCOPE: dict[str, str] = {v: k for k, v in SCOPE_TO_SOURCE.items()}
+
+
+def source_of(scope: str) -> str:
+    """内部 scope → V3 源名。"""
+    return SCOPE_TO_SOURCE.get(scope, scope)
+
+
+def scope_of(source: str) -> str:
+    """V3 源名 → 内部 scope。"""
+    return SOURCE_TO_SCOPE.get(source, source)
 
 CATEGORY_WARNING = "地震预警"
 CATEGORY_REPORT = "地震情报"
@@ -59,7 +79,6 @@ SCOPE_GROUPS: dict[str, tuple[str, ...]] = {
         "nmefc_tsunami",
         "noaa_tsunami",
         "gdacs_tsunami",
-        "gdacs_tsunami_obs",
     ),
 }
 
@@ -80,9 +99,11 @@ SCOPE_ALIASES: dict[str, str] = {
 }
 _SCOPE_TO_ALIAS = {scope: alias for alias, scope in SCOPE_ALIASES.items()}
 
+
 def scope_alias(scope: str) -> str:
     """斜杠 scope 转合法 slug，作选择器 value 与翻译键."""
     return _SCOPE_TO_ALIAS.get(scope, scope)
+
 
 def scope_from_alias(alias: str) -> str:
     """选择器提交值还原为真实 scope."""
@@ -126,14 +147,12 @@ REGION_GROUPS: dict[str, tuple[str, ...]] = {
         "agg_usgs_shakealert",
         "noaa_tsunami",
         "gdacs_tsunami",
-        "gdacs_tsunami_obs",
     ),
     "tsunami": (
         "jma_tsunami",
         "nmefc_tsunami",
         "noaa_tsunami",
         "gdacs_tsunami",
-        "gdacs_tsunami_obs",
     ),
 }
 
@@ -152,6 +171,7 @@ REGION_LABELS: dict[str, str] = {
 REGION_SELECTOR_OPTIONS: list[dict[str, str]] = [
     {"value": region, "label": label} for region, label in REGION_LABELS.items()
 ]
+
 
 def resolve_scopes(options: dict[str, object]) -> tuple[str, ...]:
     """细选优先；未配置细选时按区域预设展开，区域缺省视为全部."""
