@@ -61,7 +61,8 @@ SENSOR_DESCRIPTIONS: tuple[LifeInfoSensorEntityDescription, ...] = (
     ),
     LifeInfoSensorEntityDescription(
         key="kunlun_gas_meter_reading", translation_key="kunlun_gas_meter_reading", icon="mdi:meter-gas",
-        native_unit_of_measurement="m³", state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement="m³", device_class=SensorDeviceClass.GAS,
+        state_class=SensorStateClass.TOTAL_INCREASING,
         suggested_display_precision=2,
         value_fn=lambda d: _f(_v("readingLastTime")(d)),
     ),
