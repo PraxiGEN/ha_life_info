@@ -73,6 +73,12 @@ SCOPE_GROUPS: dict[str, tuple[str, ...]] = {
         "tmd",
         "phivolcs",
         "palert_eq",
+        "hko",
+        "kma_report",
+        "jma_lpgm",
+        "bcsf",
+        "cenais",
+        "icl",
     ),
     CATEGORY_TSUNAMI: (
         "jma_tsunami",
@@ -116,8 +122,8 @@ REGION_ALL = "all"
 
 REGION_GROUPS: dict[str, tuple[str, ...]] = {
     REGION_ALL: SCOPES,
-    "cn": ("cea", "cea_pr", "cenc", "nmefc_tsunami"),
-    "jp": ("jma_eew", "jma_report", "jma_tsunami"),
+    "cn": ("cea", "cea_pr", "cenc", "nmefc_tsunami", "hko"),
+    "jp": ("jma_eew", "jma_report", "jma_tsunami", "jma_lpgm"),
     "ea": (
         "cea",
         "cea_pr",
@@ -129,6 +135,8 @@ REGION_GROUPS: dict[str, tuple[str, ...]] = {
         "kma_eew",
         "cwa_eew",
         "cwa_report",
+        "hko",
+        "kma_report",
     ),
     "sea": ("bmkg", "bmkg/intensity", "phivolcs", "tmd", "palert_eq"),
     "amer": (
@@ -138,6 +146,7 @@ REGION_GROUPS: dict[str, tuple[str, ...]] = {
         "sasmex_report",
         "usp",
         "funvisis",
+        "cenais",
     ),
     "oce": ("geonet", "geonet/dyfi", "geonet/intensity"),
     "global": (
@@ -147,6 +156,8 @@ REGION_GROUPS: dict[str, tuple[str, ...]] = {
         "agg_usgs_shakealert",
         "noaa_tsunami",
         "gdacs_tsunami",
+        "bcsf",
+        "icl",
     ),
     "tsunami": (
         "jma_tsunami",
