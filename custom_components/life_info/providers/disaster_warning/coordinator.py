@@ -37,7 +37,9 @@ from .const import (
     SERVICE_ID,
     SERVICE_NAME,
     resolve_scopes,
+    scope_of,
 )
+
 
 def _first(data: dict[str, Any], *keys: str) -> Any:
     for key in keys:
@@ -46,11 +48,13 @@ def _first(data: dict[str, Any], *keys: str) -> Any:
             return value
     return None
 
+
 def _float(value: Any) -> float | None:
     try:
         return float(str(value).strip()) if value not in (None, "") else None
     except (TypeError, ValueError):
         return None
+
 
 def _int(value: Any) -> int | None:
     try:
@@ -58,12 +62,14 @@ def _int(value: Any) -> int | None:
     except (TypeError, ValueError):
         return None
 
+
 def _bool(value: Any) -> bool | None:
     if value is None:
         return None
     if isinstance(value, bool):
         return value
     return str(value).strip().lower() in ("1", "true", "yes")
+
 
 def iso_time(value: Any) -> str | None:
     """异构时间统一成 ISO：毫秒/秒时间戳与常见日期字符串都收口."""
@@ -84,6 +90,7 @@ def iso_time(value: Any) -> str | None:
             continue
     return text
 
+
 def _text(value: Any) -> str | None:
     """标量转展示文本：整数值的 float 去掉 .0，避免烈度显示成 1.0."""
     if value in (None, ""):
@@ -91,6 +98,7 @@ def _text(value: Any) -> str | None:
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
     return str(value)
+
 
 def _record(
     schema: str,
@@ -134,6 +142,7 @@ def _record(
         "cache_at": None,
     }
 
+
 def parse_cea(scope: str, payload: dict[str, Any]) -> dict[str, Any] | None:
     """CEA/CEA-PR 及同类统一事件；字段缺失时按通用别名兜底."""
     return _record(
@@ -151,8 +160,9 @@ def parse_cea(scope: str, payload: dict[str, Any]) -> dict[str, Any] | None:
         depth=_first(payload, "depth", "Depth"),
         serial=_first(payload, "serial", "Serial"),
         is_cancel=_first(payload, "is_cancel", "isCancel", "cancelled"),
-        recv_time=_first(payload, "recv_time", "recvTime"),
+        recv_time=_first(payload, "recv_time", "recvTime", "Recvtime", "recvtime"),
     )
+
 
 def parse_jma(scope: str, payload: dict[str, Any]) -> dict[str, Any] | None:
     """JMA 紧急地震速报：保留上游 Magunitude 拼写."""
@@ -168,8 +178,9 @@ def parse_jma(scope: str, payload: dict[str, Any]) -> dict[str, Any] | None:
         depth=_first(payload, "Depth", "depth"),
         serial=_first(payload, "Serial", "serial"),
         is_cancel=_first(payload, "isCancel", "is_cancel"),
-        recv_time=_first(payload, "recv_time", "recvTime"),
+        recv_time=_first(payload, "recv_time", "recvTime", "Recvtime", "recvtime"),
     )
+
 
 def _time_value(value: Any) -> float:
     """把时间戳/日期串统一成可比数值，供挑最新一条."""
@@ -190,6 +201,7 @@ def _time_value(value: Any) -> float:
     except ValueError:
         return 0.0
 
+
 def _latest(rows: list[Any], *keys: str) -> dict[str, Any] | None:
     """按给定时间字段取最新一条；时间戳与日期串都支持."""
     items = [row for row in rows if isinstance(row, dict)]
@@ -204,10 +216,15 @@ def _latest(rows: list[Any], *keys: str) -> dict[str, Any] | None:
 
     return max(items, key=sort_key)
 
+
 def parse_tsunami(scope: str, payload: Any) -> dict[str, Any] | None:
-    """海啸 CAP 报文：items[] 取最新，用报文 id 作事件身份."""
-    rows = payload.get("items") if isinstance(payload, dict) else payload
-    item = _latest(rows or [], "recv_time", "time_ts", "time")
+    """海啸报文：V3 扁平单事件或 V1 items[] 取最新，用报文 id 作事件身份."""
+    if isinstance(payload, dict) and isinstance(payload.get("items"), list):
+        item = _latest(payload["items"], "recv_time", "time_ts", "time")
+    elif isinstance(payload, dict):  # V3 Data 为扁平单事件对象
+        item = payload
+    else:
+        item = _latest(payload or [], "recv_time", "time_ts", "time")
     if item is None:
         return None
     areas = item.get("areas") or []
@@ -218,7 +235,7 @@ def parse_tsunami(scope: str, payload: Any) -> dict[str, Any] | None:
     location = (
         str(raw_area)
         if isinstance(raw_area, str) and raw_area
-        else area_name or _first(item, "region", "title") or None
+        else area_name or _first(item, "location", "region", "region_zh", "title") or None
     )
     return _record(
         "tsunami",
@@ -226,11 +243,12 @@ def parse_tsunami(scope: str, payload: Any) -> dict[str, Any] | None:
         item,
         event_id=_first(item, "id", "event_id"),
         location=location,
-        time=_first(item, "time", "report_time", "update_time"),
-        is_cancel=_first(item, "cancelled", "cancel"),
-        level=_first(item, "level_name", "level_text", "level"),
-        recv_time=_first(item, "recv_time", "update_ts", "alarm_ts", "time_ts"),
+        time=_first(item, "time", "report_time", "update_time", "OriginTime", "originTime"),
+        is_cancel=_first(item, "cancelled", "cancel", "is_cancel"),
+        level=_first(item, "level_name", "level_text", "alert_level", "level"),
+        recv_time=_first(item, "recv_time", "Recvtime", "recvtime", "update_ts", "alarm_ts", "time_ts"),
     )
+
 
 def parse_report(scope: str, payload: Any) -> dict[str, Any] | None:
     """地震报告信封：Data / items[] / cenc No* / 裸对象 四种形态收口."""
@@ -265,6 +283,7 @@ def parse_report(scope: str, payload: Any) -> dict[str, Any] | None:
 
     return _report_record(scope, payload)
 
+
 def _intensity_value(item: dict[str, Any]) -> Any:
     """烈度归一：cwa_report 的 intensity 是分区分站嵌套结构，取最大分区值."""
     value = _first(item, "max_intensity", "intensity", "MaxIntensity")
@@ -286,6 +305,7 @@ def _intensity_value(item: dict[str, Any]) -> Any:
         numbers = [number for number in numbers if number is not None]
         return max(numbers) if numbers else None
     return value
+
 
 def _report_record(
     scope: str, item: dict[str, Any], *, raw: dict[str, Any] | None = None
@@ -310,13 +330,23 @@ def _report_record(
         depth=_first(item, "depth", "Depth"),
         serial=_first(item, "serial", "Serial"),
         is_cancel=_first(item, "is_cancel", "isCancel", "cancelled"),
-        recv_time=_first(item, "recv_time", "recvTime"),
+        recv_time=_first(item, "recv_time", "recvTime", "Recvtime", "recvtime"),
     )
 
+
 def parse_payload(scope: str, payload: Any) -> dict[str, Any] | None:
-    """按 scope 归类别派发解析器；解析失败只丢本条，不抛给调用方."""
+    """按 scope 派发解析器；入口解 V3 Data 外壳，md5 兜底身份，失败只丢本条."""
     if not payload:
         return None
+    if isinstance(payload, dict) and "Data" in payload:
+        data = payload.get("Data")
+        if not data:  # V3 暂无数据（Data=null）跳过，不清空已有槽位
+            return None
+        if isinstance(data, dict) and payload.get("md5") and not _first(
+            data, "id", "event_id", "EventID", "identifier"
+        ):
+            data = {**data, "md5": payload["md5"]}
+        payload = data
     category = SCOPE_TO_CATEGORY.get(scope)
     LOGGER.debug("灾害预警 %s 原始 payload: %s", scope, payload)
     try:
@@ -334,6 +364,7 @@ def parse_payload(scope: str, payload: Any) -> dict[str, Any] | None:
         raise DisasterWarningApiError(f"{scope} 解析失败: {err}") from err
     return record
 
+
 def freshness_key(record: dict[str, Any]) -> float:
     """新旧判定：优先服务端接收时刻，秒级统一换算为毫秒."""
     if (recv := record.get("recv_time")) is not None:
@@ -344,12 +375,14 @@ def freshness_key(record: dict[str, Any]) -> float:
             return parsed.timestamp() * 1000
     return 0.0
 
+
 def record_md5(record: dict[str, Any]) -> str | None:
     """报告同份判定：信封顶层或 cenc 条目内的 md5."""
     raw = record.get("raw")
     if isinstance(raw, dict) and raw.get("md5"):
         return str(raw["md5"])
     return None
+
 
 class DisasterWarningCoordinator(LifeInfoCoordinator):
     """三类槽位状态覆盖：HTTP 快照兜底，单条 WS 连接按 scope 增量更新."""
@@ -406,16 +439,21 @@ class DisasterWarningCoordinator(LifeInfoCoordinator):
         """拉全源快照，快照缺的源逐个补拉；单源异常只丢该源."""
         snapshot = await async_fetch_snapshot(self._session)
         records: dict[str, dict[str, Any]] = {}
-        for scope, payload in snapshot.items():
+        present_scopes: set[str] = set()
+        for source, payload in snapshot.items():
+            if source == "type":  # V3 快照顶层 type="all"，非源
+                continue
+            scope = scope_of(source)
             if scope not in self._scopes:
                 continue
+            present_scopes.add(scope)
             try:
                 if record := parse_payload(scope, payload):
                     records[scope] = record
             except DisasterWarningApiError as err:
                 LOGGER.debug("灾害预警 %s 解析失败: %s", scope, err)
 
-        missing = [scope for scope in self._scopes if scope not in snapshot]
+        missing = [scope for scope in self._scopes if scope not in present_scopes]
         if not missing:
             return records
         semaphore = asyncio.Semaphore(5)
@@ -538,20 +576,17 @@ class DisasterWarningCoordinator(LifeInfoCoordinator):
         self.async_set_updated_data(self._build_payload(slots))
 
     async def _async_handle_frame(self, ws: Any, frame: dict[str, Any]) -> None:
-        """心跳原样回显；event 帧按 scope 归类，仅新于当前槽位才覆盖."""
+        """V3 帧 type 即源名、数据在大写 Data；按源归类，仅新于当前槽位才覆盖."""
         frame_type = frame.get("type")
-        if frame_type == "heartbeat":
-            await ws.send_json({"type": "heartbeat", "data": frame.get("data")})
-            return
-        if frame_type != "event":
+        if frame_type == "heartbeat":  # V3 心跳为通知型，不回显
             return
 
-        data = frame.get("data") or {}
-        scope = str(data.get("scope") or "")
+        scope = scope_of(str(frame_type or ""))
         if scope not in self._scopes:
             return
+        payload = {"Data": frame.get("Data"), "md5": frame.get("md5")}
         try:
-            record = parse_payload(scope, data.get("payload"))
+            record = parse_payload(scope, payload)
         except DisasterWarningApiError as err:
             LOGGER.debug("灾害预警 %s 帧解析失败: %s", scope, err)
             return
