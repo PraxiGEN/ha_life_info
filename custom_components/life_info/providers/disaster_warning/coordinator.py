@@ -1,4 +1,4 @@
-"""灾害预警 协调器."""
+"""灾害预警 协调器。"""
 from __future__ import annotations
 
 import asyncio
@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 import aiohttp
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
@@ -14,13 +15,12 @@ from homeassistant.util import dt as dt_util
 
 from ... import storage
 from ...api import LifeInfoError
-from ...const import CONF_ACCOUNTS, LOGGER
-from ...coordinator import LifeInfoCoordinator
 from .api import (
     DisasterWarningApiError,
     async_fetch_scope,
     async_fetch_snapshot,
 )
+from ...const import CONF_ACCOUNTS, LOGGER
 from .const import (
     ACCOUNT_KEY,
     CACHE_KEY,
@@ -39,6 +39,7 @@ from .const import (
     resolve_scopes,
     scope_of,
 )
+from ...coordinator import LifeInfoCoordinator
 
 
 def _first(data: dict[str, Any], *keys: str) -> Any:
