@@ -11,9 +11,11 @@ from .providers import get_provider
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
+
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """仅 UI 配置，YAML 无配置项."""
     return True
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: LifeInfoConfigEntry) -> bool:
     """按条目 service 建私有协调器，首刷后转发实体平台."""
@@ -23,7 +25,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: LifeInfoConfigEntry) -> 
 
     await coordinator.async_config_entry_first_refresh()
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    coordinator.remove_stale_devices()
     return True
+
 
 async def async_unload_entry(hass: HomeAssistant, entry: LifeInfoConfigEntry) -> bool:
     """卸载条目平台."""

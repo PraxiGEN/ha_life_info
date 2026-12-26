@@ -6,10 +6,11 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceInfo
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import CONF_ACCOUNTS, CONF_SERVICE, DOMAIN, LOGGER
+
 
 class LifeInfoCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
     """协调器基类：data 以账户 key 索引，每账户一台设备."""
@@ -41,10 +42,10 @@ class LifeInfoCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         return list(self.entry.options.get(CONF_ACCOUNTS, []))
 
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
-        """刷新入口：异常翻译由私有 _fetch 完成，基类只透传."""
-        return await self._fetch()
+        """刷新入口：异常翻译由私有 _async_fetch 完成，基类只透传."""
+        return await self._async_fetch()
 
-    async def _fetch(self) -> dict[str, dict[str, Any]]:
+    async def _async_fetch(self) -> dict[str, dict[str, Any]]:
         """取数：私有包实现，返回按账户 key 索引的规范化读数."""
         raise NotImplementedError
 
@@ -52,6 +53,20 @@ class LifeInfoCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         """账户 key：私有包实现（燃气为用户号）."""
         raise NotImplementedError
 
-    def device_info_for(self, account: dict[str, Any]) -> DeviceInfo:
+    def device_identifier(self, account: dict[str, Any]) -> tuple[str, str]:
+        """设备唯一标识：条目 service_id + 账户 key，供设备与孤儿清理共用."""
+        return (DOMAIN, f"{self.service_id}_{self.account_key(account)}")
+
+    def device_info_for(self, account: dict[str, Any]) -> dr.DeviceInfo:
         """设备信息：私有包实现，每账户一台."""
         raise NotImplementedError
+
+    def remove_stale_devices(self) -> None:
+        """移除账户后清理孤儿设备，删除设备时 HA 连带删除其下实体."""
+        expected = {
+            self.device_identifier(account) for account in self.accounts
+        }
+        dev_reg = dr.async_get(self.hass)
+        for device in dr.async_entries_for_config_entry(dev_reg, self.entry.entry_id):
+            if expected.isdisjoint(device.identifiers):
+                dev_reg.async_remove_device(device.id)

@@ -14,7 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from ... import storage
 from ...api import LifeInfoError
-from ...const import CONF_ACCOUNTS, DOMAIN, LOGGER
+from ...const import CONF_ACCOUNTS, LOGGER
 from ...coordinator import LifeInfoCoordinator
 from .api import (
     DailyContentApiError,
@@ -48,6 +48,7 @@ from .const import (
 
 _ENTITY_ORDER = ("hitokoto", "poetry", "soul_soup", "history")
 
+
 def _item(
     text: Any,
     source: str,
@@ -66,6 +67,7 @@ def _item(
         "author": author,
         "category": category,
     }
+
 
 def _history_items(rows: Any) -> list[str]:
     items: list[str] = []
@@ -87,6 +89,7 @@ def _history_items(rows: Any) -> list[str]:
         raise DailyContentApiError("历史今日无条目")
     return items
 
+
 def parse_hitokoto(raw: Any, source: str) -> dict[str, Any]:
     if source == "xxapi":
         return _item(raw, source)
@@ -107,6 +110,7 @@ def parse_hitokoto(raw: Any, source: str) -> dict[str, Any]:
         )
     raise ValueError(f"未知 source: {source}")
 
+
 def parse_poetry(raw: Any, source: str) -> dict[str, Any]:
     if source == "xxapi":
         return _item(raw, source)
@@ -120,6 +124,7 @@ def parse_poetry(raw: Any, source: str) -> dict[str, Any]:
         )
     raise ValueError(f"未知 source: {source}")
 
+
 def parse_soul_soup(raw: Any, source: str) -> dict[str, Any]:
     if source == "xxapi":
         return _item(raw, source)
@@ -127,12 +132,14 @@ def parse_soul_soup(raw: Any, source: str) -> dict[str, Any]:
         return _item(raw.get("content"), source)
     raise ValueError(f"未知 source: {source}")
 
+
 def parse_history(raw: Any, source: str) -> dict[str, Any]:
     if source == "xxapi":
         return {"items": _history_items(raw), "source": source}
     if source == "apizero":
         return {"items": _history_items(raw.get("items")), "source": source}
     raise ValueError(f"未知 source: {source}")
+
 
 class DailyContentCoordinator(LifeInfoCoordinator):
     """每日内容协调器：单伪账户 4 实体，每实体独立按降级矩阵取数."""
@@ -172,7 +179,7 @@ class DailyContentCoordinator(LifeInfoCoordinator):
     def _in_quiet_hours(self) -> bool:
         return QUIET_START_HOUR <= dt_util.now().hour < QUIET_END_HOUR
 
-    async def _fresh_or_none(self, key: str, ttl: int) -> dict[str, Any] | None:
+    async def _async_fresh_or_none(self, key: str, ttl: int) -> dict[str, Any] | None:
         if not self._api_key:
             return None
         cached = await storage.async_load(self.hass, self._cache_key(key))
@@ -187,7 +194,7 @@ class DailyContentCoordinator(LifeInfoCoordinator):
     def account_key(self, account: dict[str, Any]) -> str:
         return ACCOUNT_KEY
 
-    async def _fetch(self) -> dict[str, dict[str, Any]]:
+    async def _async_fetch(self) -> dict[str, dict[str, Any]]:
         results = await asyncio.gather(
             self._async_hitokoto(),
             self._async_poetry(),
@@ -209,58 +216,58 @@ class DailyContentCoordinator(LifeInfoCoordinator):
         return {ACCOUNT_KEY: values}
 
     async def _async_hitokoto(self) -> dict[str, Any] | None:
-        if (v := await self._fresh_or_none("hitokoto", TTL_HITOKOTO)) is not None:
+        if (v := await self._async_fresh_or_none("hitokoto", TTL_HITOKOTO)) is not None:
             return v
         s, k = self._session, self._api_key
         if k:
-            async def _c1(): return parse_hitokoto(await async_fetch_apizero_hitokoto(s, k), "apizero")
-            async def _c2(): return parse_hitokoto(await async_fetch_xxapi_hitokoto(s), "xxapi")
-            async def _c3(): return parse_hitokoto(await async_fetch_official_hitokoto(s), "official")
-            calls = (_c1, _c2, _c3)
+            async def _async_c1(): return parse_hitokoto(await async_fetch_apizero_hitokoto(s, k), "apizero")
+            async def _async_c2(): return parse_hitokoto(await async_fetch_xxapi_hitokoto(s), "xxapi")
+            async def _async_c3(): return parse_hitokoto(await async_fetch_official_hitokoto(s), "official")
+            calls = (_async_c1, _async_c2, _async_c3)
         else:
-            async def _c1(): return parse_hitokoto(await async_fetch_xxapi_hitokoto(s), "xxapi")
-            async def _c2(): return parse_hitokoto(await async_fetch_apizero_hitokoto(s, ""), "apizero")
-            async def _c3(): return parse_hitokoto(await async_fetch_official_hitokoto(s), "official")
-            calls = (_c1, _c2, _c3)
+            async def _async_c1(): return parse_hitokoto(await async_fetch_xxapi_hitokoto(s), "xxapi")
+            async def _async_c2(): return parse_hitokoto(await async_fetch_apizero_hitokoto(s, ""), "apizero")
+            async def _async_c3(): return parse_hitokoto(await async_fetch_official_hitokoto(s), "official")
+            calls = (_async_c1, _async_c2, _async_c3)
         return await self._async_first("hitokoto", "一言", calls)
 
     async def _async_poetry(self) -> dict[str, Any] | None:
-        if (v := await self._fresh_or_none("poetry", TTL_POETRY)) is not None:
+        if (v := await self._async_fresh_or_none("poetry", TTL_POETRY)) is not None:
             return v
         s, k = self._session, self._api_key
         if k:
-            async def _c1(): return parse_poetry(await async_fetch_apizero_poetry(s, k), "apizero")
-            async def _c2(): return parse_poetry(await async_fetch_xxapi_poetry(s), "xxapi")
-            calls = (_c1, _c2)
+            async def _async_c1(): return parse_poetry(await async_fetch_apizero_poetry(s, k), "apizero")
+            async def _async_c2(): return parse_poetry(await async_fetch_xxapi_poetry(s), "xxapi")
+            calls = (_async_c1, _async_c2)
         else:
-            async def _c1(): return parse_poetry(await async_fetch_xxapi_poetry(s), "xxapi")
-            async def _c2(): return parse_poetry(await async_fetch_apizero_poetry(s, ""), "apizero")
-            calls = (_c1, _c2)
+            async def _async_c1(): return parse_poetry(await async_fetch_xxapi_poetry(s), "xxapi")
+            async def _async_c2(): return parse_poetry(await async_fetch_apizero_poetry(s, ""), "apizero")
+            calls = (_async_c1, _async_c2)
         return await self._async_first("poetry", "诗词", calls)
 
     async def _async_soul_soup(self) -> dict[str, Any] | None:
-        if (v := await self._fresh_or_none("soul_soup", TTL_SOUL_SOUP)) is not None:
+        if (v := await self._async_fresh_or_none("soul_soup", TTL_SOUL_SOUP)) is not None:
             return v
         s, k = self._session, self._api_key
         if k:
-            async def _c1(): return parse_soul_soup(await async_fetch_apizero_soul_soup(s, k), "apizero")
-            async def _c2(): return parse_soul_soup(await async_fetch_xxapi_soul_soup(s), "xxapi")
-            calls = (_c1, _c2)
+            async def _async_c1(): return parse_soul_soup(await async_fetch_apizero_soul_soup(s, k), "apizero")
+            async def _async_c2(): return parse_soul_soup(await async_fetch_xxapi_soul_soup(s), "xxapi")
+            calls = (_async_c1, _async_c2)
         else:
-            async def _c1(): return parse_soul_soup(await async_fetch_xxapi_soul_soup(s), "xxapi")
-            async def _c2(): return parse_soul_soup(await async_fetch_apizero_soul_soup(s, ""), "apizero")
-            calls = (_c1, _c2)
+            async def _async_c1(): return parse_soul_soup(await async_fetch_xxapi_soul_soup(s), "xxapi")
+            async def _async_c2(): return parse_soul_soup(await async_fetch_apizero_soul_soup(s, ""), "apizero")
+            calls = (_async_c1, _async_c2)
         return await self._async_first("soul_soup", "毒鸡汤", calls)
 
     async def _async_history(self) -> dict[str, Any] | None:
         s, k = self._session, self._api_key
         if k:
-            async def _c1(): return parse_history(await async_fetch_apizero_history(s, k), "apizero")
-            async def _c2(): return parse_history(await async_fetch_xxapi_history(s), "xxapi")
-            calls = (_c1, _c2)
+            async def _async_c1(): return parse_history(await async_fetch_apizero_history(s, k), "apizero")
+            async def _async_c2(): return parse_history(await async_fetch_xxapi_history(s), "xxapi")
+            calls = (_async_c1, _async_c2)
         else:
-            async def _c1(): return parse_history(await async_fetch_xxapi_history(s), "xxapi")
-            calls = (_c1,)
+            async def _async_c1(): return parse_history(await async_fetch_xxapi_history(s), "xxapi")
+            calls = (_async_c1,)
         return await self._async_first("history", "历史今日", calls)
 
     async def _async_first(
@@ -286,7 +293,7 @@ class DailyContentCoordinator(LifeInfoCoordinator):
 
     def device_info_for(self, account: dict[str, Any]) -> DeviceInfo:
         return DeviceInfo(
-            identifiers={(DOMAIN, f"{self.service_id}_{ACCOUNT_KEY}")},
+            identifiers={self.device_identifier(account)},
             name=str(account.get(CONF_NAME) or SERVICE_NAME),
             serial_number=None,
             manufacturer="生活信息",
