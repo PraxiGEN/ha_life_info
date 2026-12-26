@@ -1,12 +1,12 @@
-"""每日内容 条目选项."""
+"""每日内容 条目选项。"""
 from __future__ import annotations
 
 from typing import Any
+
 import probatio as vol
 
 from homeassistant.config_entries import ConfigFlowResult
 
-from ...options import LifeInfoOptionsFlow
 from .const import (
     ACCOUNT_KEY,
     CONF_ACCOUNT_KEY,
@@ -16,6 +16,8 @@ from .const import (
     SCAN_INTERVAL_OPTIONS,
     SERVICE_NAME,
 )
+from ...options import LifeInfoOptionsFlow
+
 
 class DailyContentOptionsFlow(LifeInfoOptionsFlow):
     """每日内容选项：仅 KEY 与轮询间隔，伪账户不可增删."""
