@@ -1,7 +1,8 @@
-"""昆仑燃气 二级配置界面配置流."""
+"""昆仑燃气 二级配置界面配置流。"""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Final
+
 import probatio as vol
 
 from homeassistant.config_entries import ConfigFlowResult
@@ -14,8 +15,8 @@ from homeassistant.helpers.selector import (
 )
 
 from ...api import LifeInfoRequestError
-from ...const import CONF_ACCOUNTS, CONF_SERVICE
 from .api import async_fetch_balance
+from ...const import CONF_ACCOUNTS, CONF_SERVICE
 from .const import (
     CONF_MDM_CODE,
     CONF_NAME,
@@ -28,7 +29,8 @@ from .const import (
 )
 from .regions import REGIONS
 
-FLOW_ENTRY_STEP = "kunlun_gas"
+FLOW_ENTRY_STEP: Final = "kunlun_gas"
+
 
 class KunlunGasFlowMixin:
     """昆仑燃气专属步骤；方法名即 step_id，由主 flow 继承后可直接路由."""
