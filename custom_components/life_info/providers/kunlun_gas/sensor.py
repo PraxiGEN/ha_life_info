@@ -1,16 +1,17 @@
-"""昆仑燃气 传感器声明."""
+"""昆仑燃气 传感器声明。"""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Final
 from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
 
 from ...base import LifeInfoSensorEntityDescription
 
-_MONEY = dict(
+_MONEY: Final = dict(
     native_unit_of_measurement="CNY",
     device_class=SensorDeviceClass.MONETARY,
     suggested_display_precision=2,
 )
+
 
 def _f(value: Any) -> float | None:
     try:
@@ -18,8 +19,10 @@ def _f(value: Any) -> float | None:
     except (TypeError, ValueError):
         return None
 
+
 def _v(key: str, default: Any = None):
     return lambda d: (d.get("balance") or {}).get(key, default)
+
 
 def _user_attrs(d: dict[str, Any]) -> dict[str, Any]:
     u = d.get("user") or {}
@@ -34,6 +37,7 @@ def _user_attrs(d: dict[str, Any]) -> dict[str, Any]:
         "地区代码": u.get("mdmCode"),
         "可缴费": b.get("payPermitted"),
     }
+
 
 def _fee_attrs(d: dict[str, Any]) -> dict[str, Any]:
     b = d.get("balance") or {}
