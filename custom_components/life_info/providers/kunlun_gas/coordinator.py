@@ -27,6 +27,7 @@ from .const import (
     SERVICE_ID,
 )
 
+
 class KunlunGasCoordinator(LifeInfoCoordinator):
     """昆仑燃气免密协调器：一条目多户号，单接口、无令牌、无 reauth."""
 
@@ -42,12 +43,12 @@ class KunlunGasCoordinator(LifeInfoCoordinator):
         """账户 key = 户号."""
         return str(account[CONF_USER_CODE])
 
-    async def _fetch(self) -> dict[str, dict[str, Any]]:
+    async def _async_fetch(self) -> dict[str, dict[str, Any]]:
         """并发取所有户号：单户失败仅剔除该户，不影响其余户号."""
         multi = len(self.accounts) > 1
         results = await asyncio.gather(
             *(
-                self._fetch_one(account, index if multi else -1)
+                self._async_fetch_one(account, index if multi else -1)
                 for index, account in enumerate(self.accounts)
             ),
             return_exceptions=True,
@@ -73,7 +74,7 @@ class KunlunGasCoordinator(LifeInfoCoordinator):
         """缓存键按户号隔离，避免多户号串味."""
         return f"{DOMAIN}.{SERVICE_ID}_{code}"
 
-    async def _fetch_one(
+    async def _async_fetch_one(
         self, account: dict[str, Any], index: int = -1
     ) -> tuple[str, dict[str, Any]]:
         """单户号取数：成功落盘；失败在缓存 TTL 内沿用，过期则报错."""
@@ -127,7 +128,7 @@ class KunlunGasCoordinator(LifeInfoCoordinator):
         account_data = (self.data or {}).get(code) or {}
         meter_type = (account_data.get("user") or {}).get("meterType_dictText")
         return DeviceInfo(
-            identifiers={(DOMAIN, f"{self.service_id}_{code}")},
+            identifiers={self.device_identifier(account)},
             name=str(account.get(CONF_NAME) or f"户号:{code}"),
             serial_number=code,
             manufacturer="中国石油",
