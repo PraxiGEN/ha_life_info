@@ -1,7 +1,8 @@
-"""灾害预警 条目选项."""
+"""灾害预警 条目选项。"""
 from __future__ import annotations
 
 from typing import Any
+
 import probatio as vol
 
 from homeassistant.config_entries import ConfigFlowResult
@@ -12,7 +13,6 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
 )
 
-from ...options import LifeInfoOptionsFlow
 from .const import (
     ACCOUNT_KEY,
     CONF_ACCOUNT_KEY,
@@ -30,6 +30,8 @@ from .const import (
     scope_alias,
     scope_from_alias,
 )
+from ...options import LifeInfoOptionsFlow
+
 
 def _region_selector() -> SelectSelector:
     """一级：区域下拉单选."""
@@ -43,6 +45,7 @@ def _region_selector() -> SelectSelector:
         )
     )
 
+
 def _scope_selector() -> SelectSelector:
     """二级：数据源细选，标签走 selector.scope 翻译."""
     return SelectSelector(
@@ -53,6 +56,7 @@ def _scope_selector() -> SelectSelector:
             translation_key="scope",
         )
     )
+
 
 class DisasterWarningOptionsFlow(LifeInfoOptionsFlow):
     """选项：区域下拉 → 关注范围细选，轮询为分钟档."""
