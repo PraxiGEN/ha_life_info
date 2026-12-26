@@ -1,7 +1,8 @@
-"""油价 条目选项."""
+"""油价 条目选项。"""
 from __future__ import annotations
 
 from typing import Any
+
 import probatio as vol
 
 from homeassistant.config_entries import ConfigFlowResult
@@ -13,7 +14,6 @@ from homeassistant.helpers.selector import (
 )
 
 from ...const import CONF_ACCOUNTS
-from ...options import LifeInfoOptionsFlow
 from .const import (
     CONF_API_KEY,
     CONF_NAME,
@@ -24,7 +24,9 @@ from .const import (
     REGION_SELECTOR_OPTIONS,
     SCAN_INTERVAL_OPTIONS,
 )
-from .flow import _validate_region
+from .flow import _async_validate_region
+from ...options import LifeInfoOptionsFlow
+
 
 class OilPriceOptionsFlow(LifeInfoOptionsFlow):
     """油价选项：管理多省份与轮询间隔，共存于 entry.options."""
@@ -66,7 +68,7 @@ class OilPriceOptionsFlow(LifeInfoOptionsFlow):
             name = str(user_input.get(CONF_NAME) or "").strip()
             if any(a.get(CONF_REGION) == slug for a in self._accounts):
                 errors["base"] = "already_added"
-            elif not await _validate_region(self.hass, slug):
+            elif not await _async_validate_region(self.hass, slug):
                 errors["base"] = "cannot_connect"
             else:
                 accounts = [

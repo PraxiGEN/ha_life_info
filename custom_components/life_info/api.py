@@ -1,4 +1,4 @@
-"""生活信息 公用请求层."""
+"""生活信息 公用请求层。"""
 from __future__ import annotations
 
 import asyncio
@@ -8,11 +8,14 @@ from aiohttp import ClientError, ClientSession
 
 from .const import LOGGER
 
+
 class LifeInfoError(Exception):
     """公用根异常：请求层与各私有服务的业务异常统一挂载."""
 
+
 class LifeInfoRequestError(LifeInfoError):
     """请求层统一异常：网络错误 / 状态码 / 响应解析失败."""
+
 
 class HttpStatusError(LifeInfoRequestError):
     """HTTP 状态码异常（原始类型，由私有层翻译 HA 语义）."""
@@ -20,6 +23,7 @@ class HttpStatusError(LifeInfoRequestError):
     def __init__(self, status: int, body: str = "") -> None:
         super().__init__(f"HTTP {status}: {body[:200]}")
         self.status = status
+
 
 async def async_request_json(
     session: ClientSession,

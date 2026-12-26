@@ -1,6 +1,10 @@
-"""昆仑燃气地区表"""
+"""昆仑燃气地区表。"""
+from __future__ import annotations
 
-REGIONS = [
+from typing import Final
+
+
+REGIONS: Final = [
     {'province': '安徽省', 'name': '中石油昆仑淮矿燃气', 'mdm_code': '9A87', 'ou_id': 138000, 'value': '9A87|138000', 'label': '安徽省 · 中石油昆仑淮矿燃气'},
     {'province': '安徽省', 'name': '合肥昆仑燃气有限公司', 'mdm_code': '9A83', 'ou_id': 118900, 'value': '9A83|118900', 'label': '安徽省 · 合肥昆仑燃气'},
     {'province': '安徽省', 'name': '滁州中石油昆仑燃气有限公司', 'mdm_code': '9A89', 'ou_id': 148700, 'value': '9A89|148700', 'label': '安徽省 · 滁州昆仑燃气'},

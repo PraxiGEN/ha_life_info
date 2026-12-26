@@ -1,4 +1,4 @@
-"""灾害预警 API平台."""
+"""灾害预警 API平台。"""
 from __future__ import annotations
 
 from typing import Any
@@ -16,7 +16,7 @@ async def async_fetch_snapshot(session: ClientSession) -> dict[str, Any]:
     """全源快照：V3 /all 外壳，顶层 type 非源，各源 Data 可为 null."""
     payload = await async_request_json(session, "GET", f"{CAPQUAKE_BASE}/all")
     if not isinstance(payload, dict):
-        raise DisasterWarningApiError("snapshot 响应非对象")
+        raise DisasterWarningApiError("snapshot response is not a dict")
     return payload
 
 

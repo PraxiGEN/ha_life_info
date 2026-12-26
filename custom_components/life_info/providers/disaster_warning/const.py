@@ -1,22 +1,24 @@
-"""灾害预警 私有服务常量."""
+"""灾害预警 私有服务常量。"""
 from __future__ import annotations
 
-SERVICE_ID = "disaster_warning"
-SERVICE_NAME = "灾害预警"
+from typing import Final
 
-CONF_NAME = "name"
-CONF_SCAN_INTERVAL = "scan_interval"
-CONF_SCOPE = "scope"
-CONF_ACCOUNT_KEY = "key"
-ACCOUNT_KEY = "disaster"
+SERVICE_ID: Final = "disaster_warning"
+SERVICE_NAME: Final = "灾害预警"
 
-DEFAULT_SCAN_INTERVAL = 5
+CONF_NAME: Final = "name"
+CONF_SCAN_INTERVAL: Final = "scan_interval"
+CONF_SCOPE: Final = "scope"
+CONF_ACCOUNT_KEY: Final = "key"
+ACCOUNT_KEY: Final = "disaster"
+
+DEFAULT_SCAN_INTERVAL: Final = 5
 SCAN_INTERVAL_OPTIONS: tuple[int, ...] = (5, 15, 30, 60)
-CACHE_TTL_SECONDS = 3600
-CACHE_KEY = "life_info_disaster_warning_latest"
+CACHE_TTL_SECONDS: Final = 3600
+CACHE_KEY: Final = "life_info_disaster_warning_latest"
 
-CAPQUAKE_BASE = "https://api.capquake.top/v3"
-CAPQUAKE_WS = "wss://api.capquake.top/v3/ws/all"
+CAPQUAKE_BASE: Final = "https://api.capquake.top/v3"
+CAPQUAKE_WS: Final = "wss://api.capquake.top/v3/ws/all"
 
 # 内部 scope → V3 源名；保留内部 scope 名，selector/翻译/缓存键零改动
 SCOPE_TO_SOURCE: dict[str, str] = {
@@ -38,9 +40,9 @@ def scope_of(source: str) -> str:
     """V3 源名 → 内部 scope。"""
     return SOURCE_TO_SCOPE.get(source, source)
 
-CATEGORY_WARNING = "地震预警"
-CATEGORY_REPORT = "地震情报"
-CATEGORY_TSUNAMI = "海啸预警"
+CATEGORY_WARNING: Final = "地震预警"
+CATEGORY_REPORT: Final = "地震情报"
+CATEGORY_TSUNAMI: Final = "海啸预警"
 CATEGORIES: tuple[str, ...] = (CATEGORY_WARNING, CATEGORY_REPORT, CATEGORY_TSUNAMI)
 
 SCOPE_GROUPS: dict[str, tuple[str, ...]] = {
@@ -103,7 +105,7 @@ SCOPE_ALIASES: dict[str, str] = {
     "geonet_dyfi": "geonet/dyfi",
     "geonet_intensity": "geonet/intensity",
 }
-_SCOPE_TO_ALIAS = {scope: alias for alias, scope in SCOPE_ALIASES.items()}
+_SCOPE_TO_ALIAS: Final = {scope: alias for alias, scope in SCOPE_ALIASES.items()}
 
 
 def scope_alias(scope: str) -> str:
@@ -117,8 +119,8 @@ def scope_from_alias(alias: str) -> str:
 
 SCOPE_SELECTOR_OPTIONS: tuple[str, ...] = tuple(scope_alias(s) for s in SCOPES)
 
-CONF_REGION = "region"
-REGION_ALL = "all"
+CONF_REGION: Final = "region"
+REGION_ALL: Final = "all"
 
 REGION_GROUPS: dict[str, tuple[str, ...]] = {
     REGION_ALL: SCOPES,

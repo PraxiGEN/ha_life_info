@@ -1,4 +1,4 @@
-"""生活信息 选项流基类：账户清单与轮询间隔的共用骨架."""
+"""生活信息 选项流基类：账户清单与轮询间隔的共用骨架。"""
 from __future__ import annotations
 
 from typing import Any
@@ -13,6 +13,7 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import CONF_ACCOUNT, CONF_ACCOUNTS, CONF_NAME, CONF_SCAN_INTERVAL
+
 
 class LifeInfoOptionsFlow(OptionsFlowWithReload):
     """基类：账户增删/编辑/间隔骨架，子类声明唯一键、菜单与校验."""

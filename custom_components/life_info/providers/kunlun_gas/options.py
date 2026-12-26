@@ -1,7 +1,8 @@
-"""昆仑燃气 条目选项."""
+"""昆仑燃气 条目选项。"""
 from __future__ import annotations
 
 from typing import Any
+
 import probatio as vol
 
 from homeassistant.config_entries import ConfigFlowResult
@@ -14,7 +15,6 @@ from homeassistant.helpers.selector import (
 )
 
 from ...api import LifeInfoRequestError
-from ...options import LifeInfoOptionsFlow
 from .api import async_fetch_balance
 from .const import (
     CONF_MDM_CODE,
@@ -24,7 +24,9 @@ from .const import (
     DEFAULT_SCAN_INTERVAL,
     SCAN_INTERVAL_OPTIONS,
 )
+from ...options import LifeInfoOptionsFlow
 from .regions import REGIONS
+
 
 class KunlunGasOptionsFlow(LifeInfoOptionsFlow):
     """燃气选项：管理多户号与轮询间隔，两者共存于 entry.options."""

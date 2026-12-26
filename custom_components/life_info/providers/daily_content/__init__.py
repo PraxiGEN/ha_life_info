@@ -1,4 +1,4 @@
-"""每日内容 私有服务包."""
+"""每日内容 私有服务包。"""
 from __future__ import annotations
 
 from .const import (

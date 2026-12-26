@@ -1,6 +1,7 @@
-"""生活信息 协调器基类：一条目多账户，机制在基类，取数由私有包实现."""
+"""生活信息 协调器基类：一条目多账户，机制在基类，取数由私有包实现。"""
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
@@ -9,6 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
+from .base import LifeInfoSensorEntityDescription
 from .const import CONF_ACCOUNTS, CONF_SERVICE, DOMAIN, LOGGER
 
 
@@ -18,7 +20,7 @@ class LifeInfoCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
     def __init__(
         self,
         hass: HomeAssistant,
-        entry: ConfigEntry,
+        entry: LifeInfoConfigEntry,
         *,
         update_interval: timedelta,
     ) -> None:
@@ -70,3 +72,14 @@ class LifeInfoCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         for device in dr.async_entries_for_config_entry(dev_reg, self.entry.entry_id):
             if expected.isdisjoint(device.identifiers):
                 dev_reg.async_remove_device(device.id)
+
+
+@dataclass
+class LifeInfoRuntimeData:
+    """条目运行时数据：每条目一个协调器 + 私有包声明的实体描述."""
+
+    coordinator: LifeInfoCoordinator
+    sensor_descriptions: tuple[LifeInfoSensorEntityDescription, ...]
+
+
+type LifeInfoConfigEntry = ConfigEntry[LifeInfoRuntimeData]

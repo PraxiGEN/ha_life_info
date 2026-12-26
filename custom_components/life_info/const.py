@@ -1,4 +1,4 @@
-"""生活信息 常量平台."""
+"""生活信息 常量平台。"""
 from __future__ import annotations
 
 import logging
@@ -7,7 +7,7 @@ from homeassistant.const import Platform
 
 DOMAIN: Final = "life_info"
 LOGGER = logging.getLogger(__name__)
-PLATFORMS: Final = [Platform.SENSOR]
+PLATFORMS: Final = frozenset({Platform.SENSOR})
 
 CONF_SERVICE: Final = "service"
 CONF_NAME: Final = "name"

@@ -1,9 +1,9 @@
-"""昆仑燃气 协调器."""
+"""昆仑燃气 协调器。"""
 from __future__ import annotations
 
 import asyncio
-import random
 from datetime import timedelta
+import random
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -13,9 +13,8 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from ... import storage
 from ...api import HttpStatusError, LifeInfoRequestError
-from ...const import DOMAIN, LOGGER
-from ...coordinator import LifeInfoCoordinator
 from .api import async_fetch_balance
+from ...const import DOMAIN, LOGGER
 from .const import (
     CACHE_TTL_HOURS,
     CONF_MDM_CODE,
@@ -26,6 +25,7 @@ from .const import (
     MIN_SCAN_INTERVAL,
     SERVICE_ID,
 )
+from ...coordinator import LifeInfoCoordinator
 
 
 class KunlunGasCoordinator(LifeInfoCoordinator):
@@ -88,13 +88,12 @@ class KunlunGasCoordinator(LifeInfoCoordinator):
         try:
             balance = await async_fetch_balance(self._session, code, mdm)
             if str(balance.get("userCode") or "") != code:
-                raise ValueError("接口未返回对应户号")
+                raise ValueError("endpoint did not return the requested user code")
         except (LifeInfoRequestError, ValueError, TimeoutError, OSError) as err:
             cached = await storage.async_load(self.hass, cache_key)
-            # HA 规范：缓存只在 TTL 内兜底短期抖动；过期仍失败须抛 UpdateFailed，
-            # 让协调器标记实体不可用，避免无限期展示陈旧数据假装更新成功。
+            # HA 规范：缓存只在 TTL 内兜底短期抖动；过期仍失败须抛 UpdateFailed，让协调器标记实体不可用，避免无限期展示陈旧数据假装成功。
             if storage.is_fresh(cached, CACHE_TTL_HOURS * 3600):
-                LOGGER.warning("%s: 取数失败，沿用缓存: %s", code, err)
+                LOGGER.warning("%s: 取数失败，沿用缓存: %s", code, err, exc_info=True)
                 stale = dict(cached["data"])
                 stale["_cache_at"] = cached.get("fetched_at")
                 return code, stale

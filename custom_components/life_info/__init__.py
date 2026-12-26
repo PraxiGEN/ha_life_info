@@ -1,15 +1,17 @@
-"""生活信息 集成入口."""
+"""生活信息 集成入口。"""
 from __future__ import annotations
 
+from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 
-from .base import LifeInfoConfigEntry, LifeInfoRuntimeData
 from .const import CONF_SERVICE, DOMAIN, PLATFORMS
+from .coordinator import LifeInfoRuntimeData
 from .providers import get_provider
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+type LifeInfoConfigEntry = ConfigEntry[LifeInfoRuntimeData]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:

@@ -1,10 +1,10 @@
-"""每日内容 协调器."""
+"""每日内容 协调器。"""
 from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable, Iterable
 from datetime import timedelta
-from typing import Any
+from typing import Any, Final
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -14,8 +14,6 @@ from homeassistant.util import dt as dt_util
 
 from ... import storage
 from ...api import LifeInfoError
-from ...const import CONF_ACCOUNTS, LOGGER
-from ...coordinator import LifeInfoCoordinator
 from .api import (
     DailyContentApiError,
     async_fetch_apizero_history,
@@ -28,6 +26,7 @@ from .api import (
     async_fetch_xxapi_poetry,
     async_fetch_xxapi_soul_soup,
 )
+from ...const import CONF_ACCOUNTS, LOGGER
 from .const import (
     ACCOUNT_KEY,
     CACHE_KEY_PREFIX,
@@ -45,8 +44,9 @@ from .const import (
     TTL_POETRY,
     TTL_SOUL_SOUP,
 )
+from ...coordinator import LifeInfoCoordinator
 
-_ENTITY_ORDER = ("hitokoto", "poetry", "soul_soup", "history")
+_ENTITY_ORDER: Final = ("hitokoto", "poetry", "soul_soup", "history")
 
 
 def _item(
@@ -86,7 +86,7 @@ def _history_items(rows: Any) -> list[str]:
         if text:
             items.append(text)
     if not items:
-        raise DailyContentApiError("历史今日无条目")
+        raise DailyContentApiError("history today has no entries")
     return items
 
 

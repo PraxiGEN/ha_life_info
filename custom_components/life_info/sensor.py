@@ -1,4 +1,4 @@
-"""生活信息 传感器平台：按账户×描述器展开实体."""
+"""生活信息 传感器平台：按账户×描述器展开实体。"""
 from __future__ import annotations
 
 from typing import Any
@@ -7,8 +7,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .base import LifeInfoConfigEntry, LifeInfoSensorEntityDescription
-from .coordinator import LifeInfoCoordinator
+from .base import LifeInfoSensorEntityDescription
+from .coordinator import LifeInfoConfigEntry, LifeInfoCoordinator
+
 
 async def async_setup_entry(
     hass: HomeAssistant,
@@ -23,6 +24,7 @@ async def async_setup_entry(
         for account in coordinator.accounts
         for description in runtime.sensor_descriptions
     )
+
 
 class LifeInfoSensor(CoordinatorEntity[LifeInfoCoordinator], SensorEntity):
     """公用传感器实体：取值逻辑由描述器注入，账户数据按 key 索引."""

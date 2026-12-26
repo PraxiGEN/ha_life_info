@@ -1,11 +1,12 @@
-"""油价 传感器声明."""
+"""油价 传感器声明。"""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Final
 from homeassistant.components.sensor import SensorStateClass
 from ...base import LifeInfoSensorEntityDescription
 
-_UNIT = "元/升"
+_UNIT: Final = "元/升"
+
 
 def _f(value: Any) -> float | None:
     try:
@@ -13,8 +14,10 @@ def _f(value: Any) -> float | None:
     except (TypeError, ValueError):
         return None
 
+
 def _price(key: str):
     return lambda data: _f((data.get("prices") or {}).get(key))
+
 
 def _price_attrs(key: str):
     """价格实体属性：仅本油品涨跌 + 数据日期."""
@@ -29,9 +32,11 @@ def _price_attrs(key: str):
 
     return build
 
+
 def _next_adjust(data: dict[str, Any]) -> str | None:
     """消息实体状态：下次调价时间文本."""
     return (data.get("adjust") or {}).get("next_adjustment")
+
 
 def _message_attrs(data: dict[str, Any]) -> dict[str, Any]:
     """消息实体属性：调价预测 + 网页消息，全部集中于此."""
