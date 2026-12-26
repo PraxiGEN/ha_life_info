@@ -1,11 +1,11 @@
-"""生活信息 私有服务包目录：框架只认这里，不认具体服务."""
+"""生活信息 私有服务包目录：框架只认这里，不认具体服务。"""
 from __future__ import annotations
 
 from homeassistant.config_entries import OptionsFlowWithReload
 
+from . import daily_content, disaster_warning, kunlun_gas, oil_price
 from ..base import LifeInfoSensorEntityDescription
 from ..coordinator import LifeInfoCoordinator
-from . import daily_content, disaster_warning, kunlun_gas, oil_price
 from .spec import ProviderSpec
 
 # 新增服务：写私有包 + 在此追加一条 SPEC，其余索引自动派生.
@@ -64,6 +64,7 @@ FLOW_MIXINS: tuple[type, ...] = tuple(spec.flow_mixin for spec in SPECS)
 OPTIONS_FLOWS: dict[str, type[OptionsFlowWithReload]] = {
     spec.service_id: spec.options_flow for spec in SPECS
 }
+
 
 def get_provider(
     service_id: str,
