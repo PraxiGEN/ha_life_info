@@ -1,7 +1,8 @@
-"""灾害预警 二级配置流."""
+"""灾害预警 二级配置流。"""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Final
+
 import probatio as vol
 
 from homeassistant.config_entries import ConfigFlowResult
@@ -14,8 +15,8 @@ from homeassistant.helpers.selector import (
 )
 
 from ...api import LifeInfoError
-from ...const import CONF_ACCOUNTS, CONF_SERVICE
 from .api import async_fetch_snapshot
+from ...const import CONF_ACCOUNTS, CONF_SERVICE
 from .const import (
     ACCOUNT_KEY,
     CONF_ACCOUNT_KEY,
@@ -35,8 +36,9 @@ from .const import (
     scope_from_alias,
 )
 
-FLOW_ENTRY_STEP = "disaster_warning"
-FLOW_SCOPE_STEP = "disaster_warning_scope"
+FLOW_ENTRY_STEP: Final = "disaster_warning"
+FLOW_SCOPE_STEP: Final = "disaster_warning_scope"
+
 
 def _region_selector() -> SelectSelector:
     """一级：区域下拉单选."""
@@ -50,6 +52,7 @@ def _region_selector() -> SelectSelector:
         )
     )
 
+
 def _scope_selector() -> SelectSelector:
     """二级：数据源细选，标签走 selector.scope 翻译."""
     return SelectSelector(
@@ -61,13 +64,15 @@ def _scope_selector() -> SelectSelector:
         )
     )
 
-async def _validate_snapshot(hass) -> bool:
+
+async def _async_validate_snapshot(hass) -> bool:
     """连通性预检：快照可拉即视为可用."""
     try:
         await async_fetch_snapshot(async_get_clientsession(hass))
     except (LifeInfoError, TimeoutError, OSError):
         return False
     return True
+
 
 class DisasterWarningFlowMixin:
     """灾害预警专属步骤；方法名即 step_id，由主 flow 继承后路由."""
@@ -115,7 +120,7 @@ class DisasterWarningFlowMixin:
             ]
             if not scopes:
                 errors["base"] = "scope_required"
-            elif not await _validate_snapshot(self.hass):
+            elif not await _async_validate_snapshot(self.hass):
                 errors["base"] = "cannot_connect"
             else:
                 await self.async_set_unique_id(SERVICE_ID)
