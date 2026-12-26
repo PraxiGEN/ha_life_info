@@ -1,4 +1,4 @@
-"""昆仑燃气 免密公开接口."""
+"""昆仑燃气 免密公开接口。"""
 from __future__ import annotations
 
 from typing import Any
@@ -6,6 +6,7 @@ from aiohttp import ClientSession
 
 from ...api import async_request_json
 from .const import BASE_URL, PATH_BALANCE, build_headers
+
 
 async def async_fetch_balance(
     session: ClientSession, user_code: str, mdm_code: str
@@ -19,10 +20,10 @@ async def async_fetch_balance(
         headers=build_headers(mdm_code),
     )
     if not isinstance(payload, dict):
-        raise ValueError("昆仑燃气响应非对象")
+        raise ValueError("Kunlun Gas response is not a dict")
     if payload.get("code") != 200:
         raise ValueError(f"昆仑燃气 code={payload.get('code')} msg={payload.get('msg')}")
     data = payload.get("data")
     if not isinstance(data, dict):
-        raise ValueError("昆仑燃气余额接口未返回数据")
+        raise ValueError("Kunlun Gas balance endpoint returned no data")
     return data
