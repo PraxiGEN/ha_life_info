@@ -1,4 +1,4 @@
-"""灾害预警 私有服务包."""
+"""灾害预警 私有服务包。"""
 from __future__ import annotations
 
 from .const import (
