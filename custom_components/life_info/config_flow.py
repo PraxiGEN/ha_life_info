@@ -1,11 +1,10 @@
-"""生活信息 配置流：一级选服务，二级步骤由私有包 mixin 注入."""
+"""生活信息 配置流：一级选服务，二级步骤由私有包 mixin 注入。"""
 from __future__ import annotations
 
 from typing import Any
 import probatio as vol
 
 from homeassistant.config_entries import (
-    ConfigEntry,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlowWithReload,
@@ -19,7 +18,9 @@ from homeassistant.helpers.selector import (
 )
 
 from .const import CONF_SERVICE, DOMAIN
+from .coordinator import LifeInfoConfigEntry
 from .providers import FLOW_ENTRY_STEPS, FLOW_MIXINS, OPTIONS_FLOWS, SERVICE_NAMES
+
 
 class LifeInfoConfigFlow(*FLOW_MIXINS, ConfigFlow, domain=DOMAIN):
     """入口：选服务后路由到该服务在私有包中定义的首个 step."""
@@ -28,7 +29,7 @@ class LifeInfoConfigFlow(*FLOW_MIXINS, ConfigFlow, domain=DOMAIN):
 
     @staticmethod
     @callback
-    def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlowWithReload:
+    def async_get_options_flow(config_entry: LifeInfoConfigEntry) -> OptionsFlowWithReload:
         """按条目服务路由到私有包定义的选项流程."""
         return OPTIONS_FLOWS[config_entry.data[CONF_SERVICE]]()
 
