@@ -1,4 +1,4 @@
-"""昆仑燃气 私有服务包."""
+"""昆仑燃气 私有服务包。"""
 from __future__ import annotations
 
 from .const import (
