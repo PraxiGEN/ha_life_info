@@ -14,7 +14,7 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from ... import storage
 from ...api import LifeInfoError
-from ...const import DOMAIN, LOGGER
+from ...const import LOGGER
 from ...coordinator import LifeInfoCoordinator
 from .api import (
     OilPriceApiError,
@@ -42,17 +42,21 @@ _OIL_TYPES = {
     "diesel_0": "die0",
 }
 
+
 def _f(value: Any) -> float | None:
     try:
         return float(value)
     except (TypeError, ValueError):
         return None
 
+
 def _empty_prices() -> dict[str, float | None]:
     return {"gas92": None, "gas95": None, "gas98": None, "die0": None}
 
+
 def _has_prices(item: dict[str, Any]) -> bool:
     return any(v is not None for v in (item.get("prices") or {}).values())
+
 
 def parse_xxapi_prices(rows: list[dict]) -> dict[str, dict[str, Any]]:
     """xxapi 原始 rows → {slug: {region_name, date, prices, changes}}."""
@@ -83,6 +87,7 @@ def parse_xxapi_prices(rows: list[dict]) -> dict[str, dict[str, Any]]:
         raise OilPriceApiError("xxapi 无匹配省份")
     return result
 
+
 def parse_apizero_prices(payload: dict, slug: str) -> dict[str, Any]:
     """ApiZero 原始 data → 单省同构项."""
     rows = payload.get("prices") or []
@@ -102,6 +107,7 @@ def parse_apizero_prices(payload: dict, slug: str) -> dict[str, Any]:
         "changes": _empty_prices(),
     }
 
+
 def parse_adjust(payload: dict) -> dict[str, Any]:
     """ApiZero 原始 data → 调价信息."""
     return {
@@ -110,6 +116,7 @@ def parse_adjust(payload: dict) -> dict[str, Any]:
         "change_rate": _f(payload.get("change_rate")),
         "working_day": payload.get("working_day"),
     }
+
 
 def parse_web(html: str) -> dict[str, Any]:
     """HTML 文本 → 兜底价格 + 消息 + 调价日期."""
@@ -154,6 +161,7 @@ def parse_web(html: str) -> dict[str, Any]:
         result["next_adjustment"] = next_adjustment
     return result
 
+
 class OilPriceCoordinator(LifeInfoCoordinator):
     """油价协调器：一条目多省份，价格三级冗余，仅全部失败才整体失败."""
 
@@ -169,7 +177,7 @@ class OilPriceCoordinator(LifeInfoCoordinator):
         """账户 key = 省份 slug."""
         return str(account[CONF_REGION])
 
-    async def _fetch(self) -> dict[str, dict[str, Any]]:
+    async def _async_fetch(self) -> dict[str, dict[str, Any]]:
         """取数：网页每省只请求一次（价格兜底+消息共用），价格走三级回补."""
         slugs = [self.account_key(account) for account in self.accounts]
         web_list = await asyncio.gather(
@@ -260,7 +268,7 @@ class OilPriceCoordinator(LifeInfoCoordinator):
         """每省份一台服务类设备：slug 作序列号，发改委作供应方."""
         slug = self.account_key(account)
         return DeviceInfo(
-            identifiers={(DOMAIN, f"{self.service_id}_{slug}")},
+            identifiers={self.device_identifier(account)},
             name=str(account.get(CONF_NAME) or PROVINCES.get(slug, slug)),
             serial_number=slug,
             manufacturer="国家发改委",
