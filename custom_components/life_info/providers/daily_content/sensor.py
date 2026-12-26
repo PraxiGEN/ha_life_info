@@ -1,26 +1,30 @@
-"""每日内容 传感器声明."""
+"""每日内容 传感器声明。"""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Final
 
 from ...base import LifeInfoSensorEntityDescription
 
-_MAX_STATE = 255
+_MAX_STATE: Final = 255
+
 
 def _section(data: dict[str, Any], key: str) -> dict[str, Any]:
     value = data.get(key)
     return value if isinstance(value, dict) else {}
+
 
 def _state(text: Any) -> str | None:
     """HA 状态上限 255：超长截断，完整文本转属性."""
     value = str(text or "").strip()
     return value[:_MAX_STATE] or None
 
+
 def _text_value(key: str):
     def build(data: dict[str, Any]) -> str | None:
         return _state(_section(data, key).get("text"))
 
     return build
+
 
 def _text_attrs(key: str):
     def build(data: dict[str, Any]) -> dict[str, Any]:
@@ -37,10 +41,12 @@ def _text_attrs(key: str):
 
     return build
 
+
 def _history_value(data: dict[str, Any]) -> str | None:
     """历史实体状态取首条，完整列表放属性."""
     items = _section(data, "history").get("items") or []
     return _state(items[0]) if items else None
+
 
 def _history_attrs(data: dict[str, Any]) -> dict[str, Any]:
     item = _section(data, "history")
