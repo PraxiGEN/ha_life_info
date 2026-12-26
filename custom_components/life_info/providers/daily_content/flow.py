@@ -1,15 +1,16 @@
-"""每日内容 二级配置流."""
+"""每日内容 二级配置流。"""
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Final
+
 import probatio as vol
 
 from homeassistant.config_entries import ConfigFlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from ...api import LifeInfoError
-from ...const import CONF_ACCOUNTS, CONF_SERVICE
 from .api import async_fetch_xxapi_hitokoto
+from ...const import CONF_ACCOUNTS, CONF_SERVICE
 from .const import (
     ACCOUNT_KEY,
     CONF_ACCOUNT_KEY,
@@ -21,15 +22,17 @@ from .const import (
     SERVICE_NAME,
 )
 
-FLOW_ENTRY_STEP = "daily_content"
+FLOW_ENTRY_STEP: Final = "daily_content"
 
-async def _validate_xxapi(hass) -> bool:
+
+async def _async_validate_xxapi(hass) -> bool:
     """连通性预检：xxapi 为主源且免密，取一条一言即可."""
     try:
         await async_fetch_xxapi_hitokoto(async_get_clientsession(hass))
     except (LifeInfoError, TimeoutError, OSError):
         return False
     return True
+
 
 class DailyContentFlowMixin:
     """每日内容专属步骤；方法名即 step_id，由主 flow 继承后路由."""
@@ -42,7 +45,7 @@ class DailyContentFlowMixin:
         if user_input is not None:
             name = str(user_input.get(CONF_NAME) or "").strip()
             api_key = str(user_input.get(CONF_API_KEY) or "").strip()
-            if not await _validate_xxapi(self.hass):
+            if not await _async_validate_xxapi(self.hass):
                 errors["base"] = "cannot_connect"
             else:
                 await self.async_set_unique_id(SERVICE_ID)
