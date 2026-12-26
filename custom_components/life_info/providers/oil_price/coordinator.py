@@ -1,12 +1,13 @@
-"""油价 协调器."""
+"""油价 协调器。"""
 from __future__ import annotations
 
 import asyncio
-import re
 from datetime import date, timedelta
-from typing import Any
+import re
+from typing import Any, Final
 
 from bs4 import BeautifulSoup
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
@@ -14,8 +15,6 @@ from homeassistant.helpers.update_coordinator import UpdateFailed
 
 from ... import storage
 from ...api import LifeInfoError
-from ...const import LOGGER
-from ...coordinator import LifeInfoCoordinator
 from .api import (
     OilPriceApiError,
     async_fetch_adjust,
@@ -23,6 +22,7 @@ from .api import (
     async_fetch_prices_apizero,
     async_fetch_web,
 )
+from ...const import LOGGER
 from .const import (
     APIZERO_CACHE_KEY,
     APIZERO_CACHE_TTL_HOURS,
@@ -34,8 +34,9 @@ from .const import (
     PROVINCES,
     region_slug,
 )
+from ...coordinator import LifeInfoCoordinator
 
-_OIL_TYPES = {
+_OIL_TYPES: Final = {
     "gasoline_92": "gas92",
     "gasoline_95": "gas95",
     "gasoline_98": "gas98",
@@ -84,7 +85,7 @@ def parse_xxapi_prices(rows: list[dict]) -> dict[str, dict[str, Any]]:
             },
         }
     if not result:
-        raise OilPriceApiError("xxapi 无匹配省份")
+        raise OilPriceApiError("xxapi has no matching province")
     return result
 
 
@@ -99,7 +100,7 @@ def parse_apizero_prices(payload: dict, slug: str) -> dict[str, Any]:
         if key:
             prices[key] = _f(row.get("price"))
     if not any(v is not None for v in prices.values()):
-        raise OilPriceApiError("ApiZero 无价格数据")
+        raise OilPriceApiError("ApiZero returned no price data")
     return {
         "region_name": PROVINCES.get(slug, slug),
         "date": payload.get("update_date") or date.today().isoformat(),
