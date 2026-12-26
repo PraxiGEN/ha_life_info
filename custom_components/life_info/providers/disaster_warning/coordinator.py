@@ -14,7 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from ... import storage
 from ...api import LifeInfoError
-from ...const import CONF_ACCOUNTS, DOMAIN, LOGGER
+from ...const import CONF_ACCOUNTS, LOGGER
 from ...coordinator import LifeInfoCoordinator
 from .api import (
     DisasterWarningApiError,
@@ -406,7 +406,7 @@ class DisasterWarningCoordinator(LifeInfoCoordinator):
         """账户 key 固定 disaster，不随选项变化."""
         return ACCOUNT_KEY
 
-    async def _fetch(self) -> dict[str, dict[str, Any]]:
+    async def _async_fetch(self) -> dict[str, dict[str, Any]]:
         """HTTP 兜底：快照按范围解析后合并进三类槽位；失败走 TTL 缓存."""
         try:
             records = await self._async_snapshot_records()
@@ -458,7 +458,7 @@ class DisasterWarningCoordinator(LifeInfoCoordinator):
             return records
         semaphore = asyncio.Semaphore(5)
 
-        async def fetch(scope: str) -> tuple[str, dict[str, Any] | None]:
+        async def async_fetch(scope: str) -> tuple[str, dict[str, Any] | None]:
             async with semaphore:
                 try:
                     payload = await async_fetch_scope(self._session, scope)
@@ -467,7 +467,7 @@ class DisasterWarningCoordinator(LifeInfoCoordinator):
                     LOGGER.debug("灾害预警 %s 补拉失败: %s", scope, err)
                     return scope, None
 
-        for scope, record in await asyncio.gather(*(fetch(s) for s in missing)):
+        for scope, record in await asyncio.gather(*(async_fetch(s) for s in missing)):
             if record:
                 records[scope] = record
         return records
@@ -602,7 +602,7 @@ class DisasterWarningCoordinator(LifeInfoCoordinator):
     def device_info_for(self, account: dict[str, Any]) -> DeviceInfo:
         """单台服务类设备：无序列号，按伪账户 key 区分实例."""
         return DeviceInfo(
-            identifiers={(DOMAIN, f"{self.service_id}_{ACCOUNT_KEY}")},
+            identifiers={self.device_identifier(account)},
             name=str(account.get(CONF_NAME) or SERVICE_NAME),
             serial_number=None,
             manufacturer="生活信息",
