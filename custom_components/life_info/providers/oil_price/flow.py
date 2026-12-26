@@ -27,6 +27,7 @@ from .const import (
     REGION_SELECTOR_OPTIONS,
     SERVICE_ID,
     SERVICE_NAME,
+    region_slug,
 )
 
 FLOW_ENTRY_STEP = "oil_price"
@@ -36,10 +37,14 @@ async def _validate_region(hass, slug: str) -> bool:
     if slug not in PROVINCES:
         return False
     try:
-        prices = await async_fetch_prices(async_get_clientsession(hass))
+        rows = await async_fetch_prices(async_get_clientsession(hass))
     except (LifeInfoError, TimeoutError, OSError):
         return False
-    return slug in prices
+    return any(
+        region_slug(row.get("regionName")) == slug
+        for row in rows
+        if isinstance(row, dict)
+    )
 
 class OilPriceFlowMixin:
     """油价专属步骤；方法名即 step_id，由主 flow 继承后路由."""
